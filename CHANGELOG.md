@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- chore: 依赖 go-storage v0.1.1 / go-storage-lock v0.3.2（抽象层契约收口）
+- ci: Go 版本改为读 go.mod（此前固定 1.19，与 1.23 要求不符导致构建失败）
+- docs: 按 git 历史补 CHANGELOG
+
+
 ## v0.1.0
 _发布日期：2026-11-18_
 
