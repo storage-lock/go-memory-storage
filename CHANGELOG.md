@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- feat: 实现可选接口 `storage.HealthCheckable`（`Health(ctx) error`），供 HTTP 服务的
+  `/health` 做真实存储级探活（P1-4）。内存存储无外部依赖：检查 ctx 已取消、内部 map 未被破坏即返回 nil。
+
 ## v0.1.2
 _发布日期：2026-12-30_
 

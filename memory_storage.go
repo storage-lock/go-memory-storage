@@ -3,6 +3,7 @@ package memory_storage
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"github.com/golang-infrastructure/go-iterator"
 	"github.com/storage-lock/go-storage"
 	storage_lock "github.com/storage-lock/go-storage-lock"
@@ -24,6 +25,7 @@ type MemoryStorage struct {
 }
 
 var _ storage.Storage = &MemoryStorage{}
+var _ storage.HealthCheckable = &MemoryStorage{}
 
 func NewMemoryStorage() *MemoryStorage {
 	return &MemoryStorage{
@@ -200,6 +202,21 @@ func (x *MemoryStorage) CompareAndSwapBatch(ctx context.Context, ops []storage.C
 	}
 	return nil
 }
+
+// Health 实现 storage.HealthCheckable：内存存储没有外部依赖，只要进程活着就一定可用，
+// 这里额外验证内部 map 未被破坏（为 nil 说明构造函数没走 NewMemoryStorage）。
+func (x *MemoryStorage) Health(ctx context.Context) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	x.storageLock.RLock()
+	defer x.storageLock.RUnlock()
+	if x.storageMap == nil {
+		return fmt.Errorf("memory storage map is nil (not created via NewMemoryStorage)")
+	}
+	return nil
+}
+
 
 // ------------------------------------------------ ---------------------------------------------------------------------
 
